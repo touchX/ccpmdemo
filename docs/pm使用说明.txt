@@ -1,0 +1,133 @@
+● Claude Code PM - 使用说明
+
+  1. 项目目的和主要功能
+
+  目的
+
+  Claude Code PM（项目管理器）是一个复杂的工作流系统，旨在帮助开发者和团队使用Claude Code（claude.ai/code）更快地交付更好的软件。它专注于规范驱动开发、GitHub集成和并行AI代理执 行。
+
+  主要功能
+
+  1. 规范驱动开发：每行代码都必须追溯到规范，遵循严格的5阶段纪律（头脑风暴、文档、计划、执行、跟踪）。
+  2. GitHub集成：使用GitHub Issues作为所有项目管理的中央数据库，实现人类和AI代理之间的真正协作。
+  3. 并行执行：多个AI代理可以同时处理同一任务的不同方面，显著提高开发速度。
+  4. 上下文保持：在整个开发过程中保持项目状态和上下文，消除常见的"上下文切换"问题。
+  5. 完全可追溯性：从PRD（产品需求文档）到实现的完整审计跟踪，包含史诗任务跟踪。
+
+  2. 安装和设置说明
+
+  快速设置（2分钟）
+
+  1. 安装Claude Code PM：
+  Windows（PowerShell）：
+  cd path/to/your/project/
+  iwr -useb https://raw.githubusercontent.com/automazeio/ccpm/main/ccpm.bat | iex
+  ⚠️ 重要：如果已有.claude目录，请克隆此存储库到不同目录，并将克隆的.claude目录内容复制到项目.claude目录。
+  2. 初始化PM系统：
+  /pm:init
+  2. 此命令将：
+    - 安装GitHub CLI（如需要）
+    - 与GitHub认证
+    - 安装gh-sub-issue扩展以支持正确的父子关系
+    - 创建所需目录
+    - 更新.gitignore
+  3. 创建CLAUDE.md：
+  /init include rules from .claude/CLAUDE.md
+  如果已有CLAUDE.md文件，运行：/re-init以使用.claude/CLAUDE.md的重要规则更新它。
+  4. 初始化系统：
+  /context:create
+
+  3. 使用示例和命令
+
+  工作流概览
+
+  # 通过引导式头脑风暴创建全面的PRD
+  /pm:prd-new memory-system
+
+  # 将PRD转换为技术史诗任务并分解
+  /pm:prd-parse memory-system
+
+  # 推送到GitHub并开始并行执行
+  /pm:epic-oneshot memory-system
+  /pm:issue-start 1235
+
+  主要命令类别
+
+  PRD命令：
+
+  - /pm:prd-new - 启动新产品需求的头脑风暴
+  - /pm:prd-parse - 将PRD转换为实现史诗任务
+  - /pm:prd-list - 列出所有PRD
+  - /pm:prd-edit - 编辑现有PRD
+
+  史诗任务命令：
+
+  - /pm:epic-decompose - 将史诗任务分解为任务文件
+  - /pm:epic-sync - 将史诗任务和任务推送到GitHub
+  - /pm:epic-oneshot - 一步完成分解和同步
+  - /pm:epic-show - 显示史诗任务及其子任务
+
+  Issue命令：
+
+  - /pm:issue-start - 开始工作并使用专门代理
+  - /pm:issue-sync - 将更新推送到GitHub
+  - /pm:issue-show - 显示Issue及其子Issue
+  - /pm:issue-status - 检查Issue状态
+
+  工作流命令：
+
+  - /pm:next - 显示下一个优先Issue及史诗任务上下文
+  - /pm:status - 整体项目仪表板
+  - /pm:standup - 每日站会报告
+  - /pm:blocked - 显示被阻塞的任务
+  - /pm:in-progress - 列出正在进行的工作
+
+  4. 项目结构和组织
+
+  .claude/
+  ├── CLAUDE.md          # 始终启用的指令
+  ├── agents/            # 面向任务的代理（用于上下文保持）
+  ├── commands/          # 命令定义
+  │   ├── context/       # 创建、更新和初始化上下文
+  │   ├── pm/            # ← 项目管理命令（此系统）
+  │   └── testing/       # 初始化和执行测试
+  ├── context/           # 项目范围的上下文文件
+  ├── epics/             # ← PM的本地工作区（应放在.gitignore中）
+  │   └── [epic-name]/   # 史诗任务和相关任务
+  │       ├── epic.md    # 实现计划
+  │       ├── [#].md     # 单独的任务文件
+  │       └── updates/   # 进行中的更新
+  ├── prds/              # ← PM的PRD文件
+  ├── rules/             # 放置希望引用的规则文件
+  └── scripts/           # 放置希望使用的脚本文件
+
+  5. 特殊配置和要求
+
+  GitHub集成要求
+
+  - 必须安装并认证GitHub CLI
+  - 推荐使用gh-sub-issue扩展以支持正确的父子关系
+  - 支持现有GitHub存储库
+
+  并行执行系统
+
+  - 任务可标记为parallel: true以启用并发开发
+  - 多个专门代理可处理单个Issue的不同方面
+  - Worktrees为并行工作提供干净的git隔离
+
+  核心原则：无Vibe Coding
+
+  所有开发都遵循严格的5阶段纪律：
+  1. 🧠 头脑风暴 - 深入思考
+  2. 📝 文档 - 编写无歧义的规范
+  3. 📐 计划 - 明确技术决策的架构
+  4. ⚡ 执行 - 精确构建指定内容
+  5. 📊 跟踪 - 在每一步保持透明进度
+
+  文件命名约定
+
+  - 任务在分解期间以001.md、002.md开始
+  - GitHub同步后重命名为{issue-id}.md（如1234.md）
+  - 便于导航：Issue #1234 = 文件1234.md
+
+  此系统将传统的孤立Claude Code工作流转变为协作的、基于团队的开发方法，充分利用AI的力量，同时保持团队所需的透明度和可追溯性。
